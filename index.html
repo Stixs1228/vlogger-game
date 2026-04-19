@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Влогер Клик</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+  font-family: 'Comic Sans MS', Arial, sans-serif;
+ background: url("images/gg.webp") no-repeat center center fixed;
+  background-size: cover;
+}
+
+    .main-container {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 20px;
+      max-width: 1300px;
+      width: 100%;
+    }
+
+    .room-section {
+      background: linear-gradient(180deg, #87CEEB 0%, #E0F6FF 100%);
+      border-radius: 40px;
+      padding: 30px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+      border: 4px solid #8B4513;
+      min-height: 600px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .room-interior {
+  flex: 1;
+  position: relative;
+  background: 
+    linear-gradient(rgba(0,0,0,0.2), rgba(0,0,0,0.2)),
+    url("images/bg.jpg") no-repeat center;
+  background-size: cover;
+}
+
+    .recording-progress-container {
+      position: fixed;
+      top: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(135deg, #FFFFFF 0%, #FFF8DC 100%);
+      border: 4px solid #FF6B35;
+      border-radius: 20px;
+      padding: 15px 30px;
+      min-width: 350px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      display: none;
+      z-index: 2000;
+    }
+
+    .recording-progress-container.active {
+      display: block;
+    }
+
+    .recording-title {
+      text-align: center;
+      font-size: 24px;
+      font-weight: 900;
+      color: #FF6B35;
+      margin-bottom: 12px;
+      animation: pulse-text 0.8s ease-in-out infinite;
+    }
+
+    @keyframes pulse-text {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+
+    .recording-bar {
+      width: 100%;
+      height: 30px;
+      background: linear-gradient(135deg, #E0E0E0 0%, #F5F5F5 100%);
+      border: 3px solid #333;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+
+    .recording-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #4CAF50 0%, #45a049 100%);
+      transition: width 0.1s linear;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: bold;
+      font-size: 12px;
+      width: 0%;
+    }
+
+  .floor {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 25%;
+  background: url("images/floor.jpg") no-repeat center;
+  background-size: cover;
+}
+
+    .person-container {
+      position: absolute;
+      bottom: 10px;
+      left: 80px;
+      z-index: 20;
+    }
+
+    .person-wrapper {
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.1s;
+      display: inline-block;
+      position: relative;
+      transform: scaleX(-1);
+      transform-origin: center;
+    }
+
+    .person-img {
+      display: block;
+      width: 200px;
+    }
+
+    .person-wrapper:hover {
+      transform: scaleX(-1) scale(1.1);
+    }
+
+    .person-wrapper.recording-click {
+      animation: click-pulse 0.3s ease-out;
+    }
+
+    .person-wrapper.recording-active {
+      animation: record-bounce 1s ease-in-out infinite;
+    }
+
+    .person-wrapper::before {
+      content: "REC";
+      position: absolute;
+      top: -18px;
+      right: 2px;
+      background: #e53935;
+      color: white;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 3px 6px;
+      border-radius: 10px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+
+    .person-wrapper.recording-active::before {
+      opacity: 1;
+      animation: blink-record 1s infinite;
+    }
+
+    .person-wrapper::after {
+      content: "";
+      position: absolute;
+      top: 45%;
+      left: 100%;
+      width: 18px;
+      height: 28px;
+      background: #f4b96b;
+      border-radius: 12px;
+      transform-origin: left center;
+      transform: translate(-8px, -50%) rotate(20deg);
+      opacity: 0.95;
+    }
+
+    .person-wrapper.recording-active::after {
+      animation: wave-hand 0.6s ease-in-out infinite;
+    }
+
+    @keyframes click-pulse {
+      0% { transform: scaleX(-1) scale(1); }
+      50% { transform: scaleX(-1) scale(1.08) rotate(-4deg); }
+      100% { transform: scaleX(-1) scale(1); }
+    }
+
+    @keyframes record-bounce {
+      0%, 100% { transform: scaleX(-1) translateY(0); }
+      50% { transform: scaleX(-1) translateY(-6px); }
+    }
+
+    @keyframes blink-record {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    @keyframes wave-hand {
+      0%, 100% { transform: translate(-8px, -50%) rotate(20deg); }
+      25% { transform: translate(-8px, -50%) rotate(-40deg); }
+      50% { transform: translate(-8px, -50%) rotate(14deg); }
+      75% { transform: translate(-8px, -50%) rotate(-32deg); }
+    }
+
+    .person-head {
+      width: 65px;
+      height: 70px;
+      background: linear-gradient(135deg, #F4A460 0%, #D2691E 100%);
+      border-radius: 50% 50% 45% 45%;
+      margin: 0 auto 8px;
+      position: relative;
+    }
+
+    .person-eyes {
+      display: flex;
+      justify-content: center;
+      gap: 18px;
+      margin-top: 20px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .person-eye {
+      width: 10px;
+      height: 14px;
+      background: white;
+      border-radius: 50%;
+      border: 2px solid #333;
+      position: relative;
+    }
+
+    .pupil {
+      width: 5px;
+      height: 5px;
+      background: #333;
+      border-radius: 50%;
+      position: absolute;
+      top: 4px;
+      left: 2px;
+    }
+
+    .person-mouth {
+      width: 30px;
+      height: 14px;
+      border: 2px solid #333;
+      border-top: none;
+      border-radius: 0 0 30px 30px;
+      margin: 10px auto 0;
+      background: #FFB6C1;
+    }
+
+    .person-body {
+      width: 100px;
+      height: 85px;
+      background: linear-gradient(135deg, #FF6B35 0%, #FF8C42 100%);
+      border-radius: 18px 18px 10px 10px;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    .person-arms {
+      position: absolute;
+      width: 125px;
+      height: 18px;
+      top: 30px;
+      left: -15px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .person-arm {
+      width: 50px;
+      height: 18px;
+      background: linear-gradient(135deg, #F4A460 0%, #D2691E 100%);
+      border-radius: 12px;
+      transition: transform 0.2s;
+    }
+
+    .person-wrapper.recording .person-arm:first-child {
+      transform: rotate(-55deg);
+    }
+
+    .person-wrapper.recording .person-arm:last-child {
+      transform: rotate(55deg);
+    }
+
+    .person-legs {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 10px;
+    }
+
+    .person-leg {
+      width: 24px;
+      height: 60px;
+      background: linear-gradient(135deg, #2C3E50 0%, #34495E 100%);
+      border-radius: 4px;
+    }
+
+    .stats-bar {
+      background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+      color: white;
+      padding: 15px 20px;
+      border-radius: 20px;
+      margin-top: 15px;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 15px;
+      font-weight: bold;
+      border: 2px solid #FFD700;
+    }
+
+
+    .stat-item {
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 20px;
+      font-weight: 900;
+    }
+
+    .upgrades-section {
+      background: linear-gradient(135deg, #FFFFFF 0%, #FFE4E1 100%);
+      border-radius: 40px;
+      padding: 25px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+      overflow-y: auto;
+      max-height: 700px;
+      border: 4px solid #FF1744;
+    }
+
+    h2 {
+      color: #FF1744;
+      margin-bottom: 20px;
+      font-size: 26px;
+      text-align: center;
+    }
+
+    .upgrade-item {
+      background: linear-gradient(135deg, #FFFFFF 0%, #F5F5F5 100%);
+      border: 3px solid #FF6B35;
+      border-radius: 20px;
+      padding: 15px;
+      cursor: pointer;
+      transition: all 0.3s;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .upgrade-item:hover:not(.disabled) {
+      transform: translateX(8px);
+      border-color: #FFD700;
+    }
+
+    .upgrade-item.disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .upgrade-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .upgrade-name {
+      font-weight: 900;
+      color: #FF6B35;
+      font-size: 16px;
+    }
+
+    .upgrade-count {
+      background: #FF1744;
+      color: white;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 13px;
+    }
+
+    .upgrade-cost {
+      text-align: right;
+      color: #4CAF50;
+      font-weight: 900;
+    }
+
+    .reset-button {
+      background: linear-gradient(135deg, #FF6B35 0%, #FF1744 100%);
+      color: white;
+      border: 3px solid #FFD700;
+      padding: 12px 25px;
+      border-radius: 25px;
+      cursor: pointer;
+      font-size: 14px;
+      margin-top: 15px;
+      width: 100%;
+      font-weight: bold;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: transparent;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      pointer-events: none;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+      pointer-events: auto;
+      background: rgba(0, 0, 0, 0.5);
+    }
+
+    .modal-content {
+      background: linear-gradient(135deg, #FFFFFF 0%, #FFF8DC 100%);
+      border-radius: 30px;
+      padding: 40px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      border: 4px solid #FF6B35;
+      max-width: 600px;
+      width: 90%;
+    }
+
+    .modal-title {
+      font-size: 32px;
+      font-weight: 900;
+      color: #FF6B35;
+      text-align: center;
+      margin-bottom: 25px;
+    }
+
+    .video-types {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .video-type-btn {
+      background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+      color: white;
+      border: 3px solid #FFD700;
+      padding: 20px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: bold;
+    }
+
+    .video-type-btn:hover {
+      transform: scale(1.08);
+    }
+
+    .modal-btn {
+      flex: 1;
+      padding: 12px;
+      border-radius: 20px;
+      border: 3px solid;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 16px;
+    }
+
+    .modal-buttons {
+      display: flex;
+      gap: 15px;
+      margin-top: 20px;
+    }
+
+    .modal-btn-primary {
+      background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+      color: white;
+      border-color: #FFD700;
+    }
+
+    .modal-btn-secondary {
+      background: linear-gradient(135deg, #FF6B35 0%, #FF1744 100%);
+      color: white;
+      border-color: #FFD700;
+    }
+
+    .result-message {
+      text-align: center;
+      font-size: 20px;
+      font-weight: bold;
+      margin: 20px 0;
+    }
+
+    .result-viewers, .result-money {
+      font-size: 28px;
+      font-weight: 900;
+      margin: 10px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="main-container">
+    <div class="room-section">
+      <div class="room-interior">
+        <div class="recording-progress-container" id="recordingProgressContainer">
+          <div class="recording-title">👆 КЛИКАЙ НА ЧЕЛОВЕКА!</div>
+          <div class="recording-bar">
+            <div class="recording-bar-fill" id="recordingBarFill">0%</div>
+          </div>
+        </div>
+
+        <div class="floor"></div>
+
+        <div class="person-container">
+          <img src="images/imagespic.png.png" id="personWrapper" class="person-wrapper person-img" onclick="handlePersonClick()" alt="Игровой персонаж">
+        </div>
+      </div> <!-- закрываем room-interior -->
+      <div class="stats-bar">
+        <div class="stat-item">
+  <div>⭐ Уровень</div>
+  <div class="stat-value" id="level">1</div>
+</div>
+        <div class="stat-item">
+          <div>💰 Деньги</div>
+          <div class="stat-value" id="money">0</div>
+        </div>
+        <div class="stat-item">
+          <div>👥 Зрители</div>
+          <div class="stat-value" id="viewers">0</div>
+        </div>
+        <div class="stat-item">
+          <div>📹 Видео</div>
+          <div class="stat-value" id="videosCount">0</div>
+        </div>
+      </div>
+    </div>
+    <div class="upgrades-section">
+      <h2>🛍️ Магазин</h2>
+      <div class="upgrades-list" id="upgradesList"></div>
+      <button class="reset-button" onclick="resetGame()">🔄 Сброс</button>
+    </div>
+<div class="upgrades-section">
+  <h2>🏆 Лидеры</h2>
+  <table style="width:100%; color:black; text-align:center;">
+    <thead>
+      <tr>
+        <th>Игрок</th>
+        <th>Уровень</th>
+        <th>Деньги</th>
+      </tr>
+    </thead>
+    <tbody id="leaderboard"></tbody>
+  </table>
+</div>
+  <div class="modal-overlay" id="videoSelectorModal">
+    <div class="modal-content">
+      <div class="modal-title">🎥 Какое видео снять?</div>
+      <div class="video-types">
+        <button class="video-type-btn" onclick="startRecording(1)">📱 Короткое<br><small>+10 зрителей</small></button>
+        <button class="video-type-btn" onclick="startRecording(2)">🎬 Обычное<br><small>+15 зрителей</small></button>
+        <button class="video-type-btn" onclick="startRecording(3)">🌟 Премиум<br><small>+25 зрителей</small></button>
+        <button class="video-type-btn" onclick="startRecording(4)">🏆 Эпик<br><small>+40 зрителей</small></button>
+      </div>
+      <div class="modal-buttons">
+        <button class="modal-btn modal-btn-secondary" onclick="closeVideoSelector()">Отмена</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="resultModal">
+    <div class="modal-content">
+      <div class="modal-title">✨ Видео снято!</div>
+      <div class="result-message">
+        <div>Отличное видео! 🎉</div>
+        <div class="result-viewers">+<span id="resultViewers">0</span> 👥</div>
+        <div class="result-money">+<span id="resultMoney">0</span> 💰</div>
+      </div>
+      <div class="modal-buttons">
+        <button class="modal-btn modal-btn-primary" onclick="closeResult()">Ок!</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let money = 0;
+    let viewers = 0;
+    let videosCount = 0;
+    let level = 1;
+    let playerName = localStorage.getItem("playerName");
+
+if (!playerName) {
+  playerName = prompt("Введи имя для таблицы лидеров:");
+  if (!playerName) playerName = "Игрок";
+  localStorage.setItem("playerName", playerName);
+}
+    let xp = 0;
+    let cameraCount = 0;
+    let lightCount = 0;
+    let editorCount = 0;
+let adsCount = 0;
+    let isRecording = false;
+
+    const upgrades = [
+  {
+    id: 'camera',
+    name: '📷 Профессиональная камера',
+    description: '+50% денег и зрителей',
+    baseCost: 100,
+    getCount: () => cameraCount,
+    effect: () => { cameraCount++; }
+  },
+  {
+    id: 'light',
+    name: '💡 Студийный свет',
+    description: '+50% денег и зрителей',
+    baseCost: 150,
+    getCount: () => lightCount,
+    effect: () => { lightCount++; }
+  },
+
+  // 🔥 ВОТ СЮДА ВСТАВЛЯЕШЬ
+  {
+    id: 'editor',
+    name: '✂️ Монтажёр',
+    description: 'Авто +5 зрителей/сек',
+    baseCost: 300,
+    getCount: () => editorCount,
+    effect: () => { editorCount++; }
+  },
+  {
+    id: 'ads',
+    name: '📢 Реклама',
+    description: '+100% денег',
+    baseCost: 500,
+    getCount: () => adsCount,
+    effect: () => { adsCount++; }
+  }
+
+];
+
+    function getCost(upgrade) {
+      return Math.floor(upgrade.baseCost * Math.pow(1.1, upgrade.getCount()));
+    }
+
+    function handlePersonClick() {
+      if (isRecording) {
+        recordingClick();
+      } else {
+        openVideoSelector();
+      }
+    }
+
+    function openVideoSelector() {
+      document.getElementById('videoSelectorModal').classList.add('active');
+    }
+
+    function closeVideoSelector() {
+      document.getElementById('videoSelectorModal').classList.remove('active');
+    }
+
+    function startRecording(videoType) {
+      isRecording = true;
+      document.getElementById('videoSelectorModal').classList.remove('active');
+      document.getElementById('recordingProgressContainer').classList.add('active');
+      document.getElementById('personWrapper').classList.add('recording-active');
+
+      const data = {
+        1: { clicks: 5, viewers: 10 },
+        2: { clicks: 10, viewers: 15 },
+        3: { clicks: 15, viewers: 25 },
+        4: { clicks: 20, viewers: 40 }
+      }[videoType];
+
+      window.recordingData = { ...data, clicksNeeded: data.clicks, clicksReceived: 0 };
+    }
+
+    function recordingClick() {
+      if (!isRecording || !window.recordingData) return;
+      window.recordingData.clicksReceived++;
+      updateRecordingProgress();
+      if (window.recordingData.clicksReceived >= window.recordingData.clicksNeeded) {
+        finishRecording();
+      }
+    }
+
+    function updateRecordingProgress() {
+      const progress = Math.floor((window.recordingData.clicksReceived / window.recordingData.clicksNeeded) * 100);
+      document.getElementById('recordingBarFill').style.width = progress + '%';
+      document.getElementById('recordingBarFill').textContent = progress + '%';
+
+      const person = document.getElementById('personWrapper');
+      person.classList.add('recording-click');
+      setTimeout(() => person.classList.remove('recording-click'), 300);
+    }
+
+    function finishRecording() {
+  isRecording = false;
+  document.getElementById('personWrapper').classList.remove('recording-active');
+
+  let mult = 1 + (cameraCount * 0.5) + (lightCount * 0.5);
+
+  const earnedViewers = Math.floor(window.recordingData.viewers * mult);
+  const earnedMoney = Math.floor(earnedViewers * 2);
+
+  money += earnedMoney;
+  viewers += earnedViewers;
+  videosCount++;
+
+  checkLevelUp();
+
+  document.getElementById('resultViewers').textContent = earnedViewers;
+  document.getElementById('resultMoney').textContent = earnedMoney;
+
+  document.getElementById('recordingProgressContainer').classList.remove('active');
+  document.getElementById('resultModal').classList.add('active');
+
+  updateDisplay();
+  saveProgress();
+}
+
+    function closeResult() {
+      document.getElementById('resultModal').classList.remove('active');
+    }
+function checkLevelUp() {
+  let requiredVideos = 0;
+  let newLevel = 1;
+
+  for (let i = 2; i <= 100; i++) {
+    requiredVideos += (3 + i);
+
+    if (videosCount >= requiredVideos) {
+      newLevel = i;
+    } else {
+      break;
+    }
+  }
+
+  if (newLevel > level) {
+    level = newLevel;
+    alert("🎉 Новый уровень: " + level);
+  }
+
+  updateDisplay();
+}
+    function buyUpgrade(upgradeId) {
+      const upgrade = upgrades.find(u => u.id === upgradeId);
+      if (!upgrade || isRecording) return;
+      const cost = getCost(upgrade);
+      if (money >= cost) {
+        money -= cost;
+        upgrade.effect();
+        updateDisplay();
+        saveProgress();
+      }
+    }
+
+    function updateDisplay() {
+      document.getElementById('level').textContent = level;
+      document.getElementById('money').textContent = formatNumber(money);
+      document.getElementById('viewers').textContent = formatNumber(viewers);
+      document.getElementById('videosCount').textContent = videosCount;
+      updateUpgrades();
+     updateLeaderboard();
+     saveLeaderboard();
+    
+    }
+
+    function updateUpgrades() {
+      const upgradesList = document.getElementById('upgradesList');
+      upgradesList.innerHTML = '';
+      upgrades.forEach(upgrade => {
+        const cost = getCost(upgrade);
+        const canAfford = money >= cost;
+        const div = document.createElement('div');
+        div.className = `upgrade-item ${!canAfford || isRecording ? 'disabled' : ''}`;
+        if (canAfford && !isRecording) {
+          div.onclick = () => buyUpgrade(upgrade.id);
+        }
+        div.innerHTML = `
+          <div class="upgrade-header">
+            <span class="upgrade-name">${upgrade.name}</span>
+            <span class="upgrade-count">${upgrade.getCount()}</span>
+          </div>
+          <div class="upgrade-description">${upgrade.description}</div>
+          <div class="upgrade-cost">💰 ${formatNumber(cost)}</div>
+        `;
+        upgradesList.appendChild(div);
+      });
+    }
+
+    function formatNumber(num) {
+      if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
+      if (num >= 1000) return (num / 1000).toFixed(1) + 'K';
+      return num.toString();
+    }
+
+    function saveProgress() {
+      localStorage.setItem('vloggerGame', JSON.stringify({ money, viewers, videosCount, cameraCount, lightCount }));
+    }
+
+    function loadProgress() {
+      const data = localStorage.getItem('vloggerGame');
+      if (data) {
+        const loaded = JSON.parse(data);
+        money = loaded.money || 0;
+        viewers = loaded.viewers || 0;
+        videosCount = loaded.videosCount || 0;
+        cameraCount = loaded.cameraCount || 0;
+        lightCount = loaded.lightCount || 0;
+      }
+    }
+
+    function resetGame() {
+      if (confirm('Начать новый канал? Весь прогресс потеряется!')) {
+        money = 0;
+        viewers = 0;
+        videosCount = 0;
+        cameraCount = 0;
+        lightCount = 0;
+        isRecording = false;
+        localStorage.removeItem('vloggerGame');
+        updateDisplay();
+      }
+
+  }
+  function saveLeaderboard() {
+  let board = JSON.parse(localStorage.getItem("leaderboard")) || [];
+
+  const existing = board.find(p => p.name === playerName);
+
+  if (existing) {
+    existing.level = level;
+    existing.money = money;
+  } else {
+    board.push({
+      name: playerName,
+      level: level,
+      money: money
+    });
+  }
+
+  board.sort((a, b) => b.level - a.level || b.money - a.money);
+
+  localStorage.setItem("leaderboard", JSON.stringify(board));
+}
+
+function updateLeaderboard() {
+  const board = JSON.parse(localStorage.getItem("leaderboard")) || [];
+  const table = document.getElementById("leaderboard");
+
+  table.innerHTML = "";
+
+  board.slice(0, 10).forEach(p => {
+    const row = document.createElement("tr");
+    row.innerHTML = `
+      <td>${p.name}</td>
+      <td>${p.level}</td>
+      <td>${formatNumber(p.money)}</td>
+    `;
+    table.appendChild(row);
+  });
+}
+setInterval(() => {
+  let autoViewers = editorCount * 5;
+  let autoMoney = autoViewers * (1 + adsCount);
+
+  viewers += autoViewers;
+  money += autoMoney;
+
+  updateDisplay();
+}, 1000);
+
+document.addEventListener("click", () => {
+  const music = document.getElementById("bgMusic");
+  if (music) {
+    music.play();
+  }
+}, { once: true });
+
+document.getElementById("bgMusic").volume = 0.3;
+
+
+    loadProgress();
+    updateDisplay();
+  </script>
+  <audio id="bgMusic" autoplay loop>
+  <<source src="music/music.mp3" type="audio/mpeg">
+</audio>
+</body>
+</html>
